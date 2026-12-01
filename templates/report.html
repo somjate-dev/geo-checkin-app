@@ -15,7 +15,7 @@
 </head>
 <body class="bg-light">
 
-<!-- Navbar สลับเมนูสำหรับผู้ใช้งาน -->
+<!-- Navbar สลับเมนูสำหรับผู้ใช้งาน (report.html) -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary px-3 shadow">
     <div class="container-fluid">
         <a class="navbar-brand fw-bold" href="/"><i class="fa-solid fa-map-location-dot me-2"></i>Smart Check-in</a>
@@ -30,14 +30,18 @@
                 <li class="nav-item">
                     <a class="nav-link active fw-bold" href="/report"><i class="fa-solid fa-chart-line me-1"></i>รายงาน (Report)</a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white-50" href="/calendar"><i class="fa-solid fa-calendar-days me-1"></i>ปฏิทิน (Calendar)</a>
+                </li>
             </ul>
             <div class="d-flex align-items-center text-white">
                 <span class="me-3 small"><i class="fa-solid fa-user-circle me-1"></i>{{ username }}</span>
-                <a href="/logout" class="btn btn-sm btn-outline-light rounded-pill">ออกจากระบบ</a>
+                <a href="/logout" class="btn btn-sm btn-outline-light rounded-pill px-3">ออกจากระบบ</a>
             </div>
         </div>
     </div>
 </nav>
+
 
 <div class="container-fluid py-4 px-md-5">
     <!-- แผนที่พิกัดรวมของผู้ใช้ -->
