@@ -195,6 +195,51 @@ def api_checkin():
 # --- User Report Routes ---
 
 @app.route('/report')
+
+# --- User Calendar Route ---
+
+@app.route('/calendar')
+@login_required
+def calendar_view():
+    # 1. ดึงเฉพาะรายการเช็คอินของผู้ใช้ปัจจุบัน
+    response = supabase.table('checkins').select('*').eq('username', session['username']).execute()
+    checkins_data = response.data or []
+
+    events = []
+    for item in checkins_data:
+        raw_created_at = item.get('created_at')
+        if not raw_created_at:
+            continue
+            
+        try:
+            # แปลงเวลา UTC ให้เป็นเวลาประเทศไทย (ICT / UTC+7)
+            dt = datetime.fromisoformat(raw_created_at.replace('Z', '+00:00'))
+            dt_th = dt.astimezone(THAILAND_TZ)
+            iso_start = dt_th.strftime('%Y-%m-%dT%H:%M:%S')
+            time_label = dt_th.strftime('%H:%M น.')
+        except Exception:
+            iso_start = raw_created_at[:19]
+            time_label = ''
+
+        thai_time_str = format_timestamp(raw_created_at)
+
+        # จัดเตรียมข้อมูล Event สำหรับ FullCalendar
+        events.append({
+            'id': item.get('id'),
+            'title': f"เช็คอิน {time_label}".strip(),
+            'start': iso_start,
+            'latitude': float(item.get('latitude', 0)),
+            'longitude': float(item.get('longitude', 0)),
+            'photo_url': item.get('photo_url') or '',
+            'formatted_time': thai_time_str
+        })
+
+    return render_template(
+        'calendar.html',
+        username=session['username'],
+        events=events
+    )
+
 @login_required
 def report_dashboard():
     search_query = request.args.get('search', '').strip()
