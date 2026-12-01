@@ -678,6 +678,65 @@ def admin_dashboard():
     )
 
 # 1. admin_manage หน้าจัดการผู้ใช้งาน
+
+# ==========================================
+# --- 3. เส้นทางปฏิทินบันทึกเวลาผู้ดูแลระบบ (Admin Calendar) ---
+# ==========================================
+@app.route('/admin/calendar')
+@admin_required
+def admin_calendar_view():
+    # ดึงข้อมูลผู้ใช้ทั้งหมดเพื่อทำ map ชื่อจริง-นามสกุล
+    user_response = supabase.table('users').select('username, firstname, lastname').execute()
+    user_map = {}
+    for u in user_response.data or []:
+        fname = u.get('firstname') or ''
+        lname = u.get('lastname') or ''
+        fullname = f"{fname} {lname}".strip()
+        user_map[u['username']] = fullname if fullname else u['username']
+
+    # ดึงรายการบันทึกเช็คอินทั้งหมด
+    response = supabase.table('checkins').select('*').execute()
+    checkins_data = response.data or []
+
+    events = []
+    for item in checkins_data:
+        raw_created_at = item.get('created_at')
+        if not raw_created_at:
+            continue
+            
+        username_val = item.get('username', '')
+        fullname_val = user_map.get(username_val, username_val)
+            
+        try:
+            # แปลงเวลาให้เป็นมาตรฐานสำหรับใช้แสดงผลบนปฏิทินของไทย
+            dt = datetime.fromisoformat(raw_created_at.replace('Z', '+00:00'))
+            dt_th = dt.astimezone(THAILAND_TZ)
+            iso_start = dt_th.strftime('%Y-%m-%dT%H:%M:%S')
+            time_label = dt_th.strftime('%H:%M น.')
+        except Exception:
+            iso_start = raw_created_at[:19]
+            time_label = ''
+
+        thai_time_str = format_timestamp(raw_created_at)
+
+        events.append({
+            'id': item.get('id'),
+            'title': f"{fullname_val} ({time_label})".strip(),
+            'start': iso_start,
+            'latitude': float(item.get('latitude', 0)),
+            'longitude': float(item.get('longitude', 0)),
+            'photo_url': item.get('photo_url') or '',
+            'formatted_time': thai_time_str,
+            'username': username_val,
+            'fullname': fullname_val
+        })
+
+    return render_template(
+        'admin_calendar.html',
+        username=session['username'],
+        events=events
+    )
+
 @app.route('/admin/manage')
 @admin_required
 def admin_manage():
