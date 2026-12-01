@@ -139,11 +139,11 @@
                                 ชื่อผู้ใช้ (Username) {% if sort_col=='username' %}<i class="fa-solid fa-sort-{{ 'up' if sort_order=='asc' else 'down' }} text-primary"></i>{% endif %}
                             </a>
                         </th>
-                        <th>
+                        <!-- <th>
                             <a href="?sort=created_at&order={{ 'desc' if sort_col=='created_at' and sort_order=='asc' else 'asc' }}&search={{ search_query }}&start_date={{ start_date }}&end_date={{ end_date }}{% for u in selected_users %}&selected_users={{ u }}{% endfor %}" class="text-decoration-none text-dark">
                                 วัน/เวลา {% if sort_col=='created_at' %}<i class="fa-solid fa-sort-{{ 'up' if sort_order=='asc' else 'down' }} text-primary"></i>{% endif %}
                             </a>
-                        </th>
+                        </th> -->
                         <th>พิกัด (Lat, Lng)</th>
                         <th>รูปถ่าย</th>
                         <th class="text-center pe-3">แผนที่ภายนอก</th>
@@ -154,7 +154,7 @@
                     <tr>
                         <td class="ps-3 fw-bold text-muted">#{{ item.id }}</td>
                         <td><span class="fw-bold">{{ item.fullname }}</span></td>
-                        <td><span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1"><i class="fa-solid fa-user me-1"></i>{{ item.username }}</span></td>
+                        <!-- <td><span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1"><i class="fa-solid fa-user me-1"></i>{{ item.username }}</span></td> -->
                         <td>{{ item.formatted_time }}</td>
                         <td><code>{{ "%.5f"|format(item.latitude) }}, {{ "%.5f"|format(item.longitude) }}</code></td>
                         <td>
