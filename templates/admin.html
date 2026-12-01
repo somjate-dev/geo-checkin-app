@@ -16,20 +16,24 @@
 </head>
 <body class="bg-light">
 
-<!-- Navbar สลับเมนู -->
+
+<!-- Navbar สลับเมนูสำหรับผู้ดูแลระบบ (Active หน้าแดชบอร์ด) -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3 shadow">
     <div class="container-fluid">
-        <a class="navbar-brand fw-bold" href="#"><i class="fa-solid fa-shield-halved text-warning me-2"></i>Admin Panel</a>
+        <a class="navbar-brand fw-bold" href="/admin"><i class="fa-solid fa-shield-halved text-warning me-2"></i>Admin Panel</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="adminNavbar">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link active" href="/admin"><i class="fa-solid fa-chart-line me-1"></i>แดชบอร์ด</a>
+                    <a class="nav-link active fw-bold" href="/admin"><i class="fa-solid fa-chart-line me-1"></i>แดชบอร์ด</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="/admin/manage"><i class="fa-solid fa-users-gear me-1"></i>จัดการผู้ใช้งาน</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin/calendar"><i class="fa-solid fa-calendar-days me-1"></i>ปฏิทินรวม</a>
                 </li>
             </ul>
             <div class="d-flex align-items-center text-white">
