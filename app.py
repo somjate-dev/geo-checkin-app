@@ -698,6 +698,11 @@ def admin_calendar_view():
     response = supabase.table('checkins').select('*').execute()
     checkins_data = response.data or []
 
+    # กำหนดสีแยกตามผู้ใช้งาน (Username)
+    palette = ['#0d6efd', '#198754', '#dc3545', '#fd7e14', '#6f42c1', '#0dcaf0', '#d63384', '#20c997', '#6610f2', '#ffc107']
+    user_colors = {}
+    color_index = 0
+
     events = []
     for item in checkins_data:
         raw_created_at = item.get('created_at')
@@ -706,6 +711,13 @@ def admin_calendar_view():
             
         username_val = item.get('username', '')
         fullname_val = user_map.get(username_val, username_val)
+
+        # จัดสรรสีให้ผู้ใช้งานแต่ละคนไม่ซ้ำกัน
+        if username_val not in user_colors:
+            user_colors[username_val] = palette[color_index % len(palette)]
+            color_index += 1
+            
+        color_assigned = user_colors[username_val]
             
         try:
             # แปลงเวลาให้เป็นมาตรฐานสำหรับใช้แสดงผลบนปฏิทินของไทย
@@ -728,7 +740,8 @@ def admin_calendar_view():
             'photo_url': item.get('photo_url') or '',
             'formatted_time': thai_time_str,
             'username': username_val,
-            'fullname': fullname_val
+            'fullname': fullname_val,
+            'color': color_assigned # ส่งรหัสสีให้ FullCalendar แสดงผลแยกสีตาม user
         })
 
     return render_template(
