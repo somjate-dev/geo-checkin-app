@@ -18,12 +18,43 @@
 </head>
 <body class="bg-light">
 
-<!-- แถบเมนูด้านบน -->
-<nav class="navbar navbar-expand navbar-dark bg-primary px-3 shadow-sm">
-    <a class="navbar-brand fw-bold" href="#"><i class="fa-solid fa-map-location-dot me-2"></i>Smart Check-in</a>
-    <div class="ms-auto d-flex align-items-center text-white">
-        <span class="me-3 small"><i class="fa-solid fa-user-circle me-1"></i>{{ username }}</span>
-        <a href="/logout" class="btn btn-sm btn-outline-light rounded-pill">ออกจากระบบ</a>
+<!-- แถบเมนูด้านบน (Navbar) ปรับปรุงให้มีเมนูสลับหน้า -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary px-3 shadow-sm">
+    <div class="container-fluid p-0">
+        <!-- Brand / โลโก้แอป -->
+        <a class="navbar-brand fw-bold" href="index.html">
+            <i class="fa-solid fa-map-location-dot me-2"></i>Smart Check-in
+        </a>
+        
+        <!-- ปุ่มเปิด/ปิด เมนูสำหรับหน้าจอมือถือ (Hamburger Button) -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- กลุ่มรายการเมนู -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <!-- เมนูนำทางฝั่งซ้าย -->
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 mt-2 mt-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active fw-semibold" aria-current="page" href="index.html">
+                        <i class="fa-solid fa-location-arrow me-1"></i>เช็คอินพิกัด
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white-50" href="report.html">
+                        <i class="fa-solid fa-chart-line me-1"></i>รายงาน (Report)
+                    </a>
+                </li>
+            </ul>
+            
+            <!-- ส่วนข้อมูลผู้ใช้และออกจากระบบฝั่งขวา -->
+            <div class="d-flex align-items-lg-center align-items-start flex-column flex-lg-row border-top border-light border-opacity-25 pt-2 pt-lg-0 mt-2 mt-lg-0">
+                <span class="me-lg-3 mb-2 mb-lg-0 text-white small">
+                    <i class="fa-solid fa-user-circle me-1"></i>{{ username }}
+                </span>
+                <a href="/logout" class="btn btn-sm btn-outline-light rounded-pill px-3">ออกจากระบบ</a>
+            </div>
+        </div>
     </div>
 </nav>
 
@@ -55,9 +86,8 @@
                         <div class="col-6">ละติจูด: <b id="latDisplay" class="text-dark">-</b></div>
                         <div class="col-6">ลองจิจูด: <b id="lngDisplay" class="text-dark">-</b></div>
                     </div>
-
                     <hr class="my-3">
-
+                    
                     <!-- ปุ่มถ่ายรูปผ่านกล้องมือถือ -->
                     <h5 class="fw-bold mb-3 text-secondary"><i class="fa-solid fa-camera text-primary me-2"></i>ถ่ายรูปหลักฐาน</h5>
                     <div class="text-center mb-3">
@@ -67,7 +97,7 @@
                         </button>
                         <img id="imagePreview" class="preview-img img-fluid mt-3 border w-100 shadow-sm" alt="รูปถ่าย">
                     </div>
-
+                    
                     <!-- ปุ่มกดบันทึกเช็คอิน -->
                     <button type="button" id="btnSubmit" class="btn btn-success w-100 py-3 rounded-pill fw-bold shadow mt-2" disabled>
                         <i class="fa-solid fa-check-circle me-2"></i>ยืนยันการเช็คอิน
@@ -84,7 +114,6 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
 <script>
 $(document).ready(function() {
     let currentLat = null;
@@ -114,14 +143,12 @@ $(document).ready(function() {
                 function(position) {
                     currentLat = position.coords.latitude;
                     currentLng = position.coords.longitude;
-
                     $('#latDisplay').text(currentLat.toFixed(6));
                     $('#lngDisplay').text(currentLng.toFixed(6));
                     $('#gpsStatus')
                         .removeClass('alert-warning alert-danger')
                         .addClass('alert-success')
                         .html('<i class="fa-solid fa-circle-check me-2"></i>พบพิกัดตำแหน่งเรียบร้อยแล้ว');
-
                     initMap(currentLat, currentLng);
                     checkReadyState();
                 },
@@ -136,7 +163,6 @@ $(document).ready(function() {
             $('#gpsStatus').text("เบราว์เซอร์นี้ไม่รองรับ Geolocation");
         }
     }
-
     fetchLocation();
 
     // 3. จัดการเปิดกล้องและ Preview รูป
