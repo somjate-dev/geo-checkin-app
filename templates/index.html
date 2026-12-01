@@ -18,45 +18,31 @@
 </head>
 <body class="bg-light">
 
-<!-- แถบเมนูด้านบน (Navbar) ปรับปรุงให้มีเมนูสลับหน้า -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary px-3 shadow-sm">
-    <div class="container-fluid p-0">
-        <!-- Brand / โลโก้แอป -->
-        <a class="navbar-brand fw-bold" href="index.html">
-            <i class="fa-solid fa-map-location-dot me-2"></i>Smart Check-in
-        </a>
-        
-        <!-- ปุ่มเปิด/ปิด เมนูสำหรับหน้าจอมือถือ (Hamburger Button) -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+<!-- ค้นหาและแทนที่ส่วน <nav> ... </nav> เดิมใน index.html ด้วยโค้ดชุดนี้ -->
+<!-- Navbar สลับเมนูสำหรับผู้ใช้งาน -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary px-3 shadow">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="/"><i class="fa-solid fa-map-location-dot me-2"></i>Smart Check-in</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#userNavbar">
             <span class="navbar-toggler-icon"></span>
         </button>
-
-        <!-- กลุ่มรายการเมนู -->
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <!-- เมนูนำทางฝั่งซ้าย -->
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0 mt-2 mt-lg-0">
+        <div class="collapse navbar-collapse" id="userNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link active fw-semibold" aria-current="page" href="index.html">
-                        <i class="fa-solid fa-location-arrow me-1"></i>เช็คอินพิกัด
-                    </a>
+                    <a class="nav-link active fw-bold" href="/"><i class="fa-solid fa-location-arrow me-1"></i>เช็คอินพิกัด</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-white-50" href="report.html">
-                        <i class="fa-solid fa-chart-line me-1"></i>รายงาน (Report)
-                    </a>
+                    <a class="nav-link text-white-50" href="/report"><i class="fa-solid fa-chart-line me-1"></i>รายงาน (Report)</a>
                 </li>
             </ul>
-            
-            <!-- ส่วนข้อมูลผู้ใช้และออกจากระบบฝั่งขวา -->
-            <div class="d-flex align-items-lg-center align-items-start flex-column flex-lg-row border-top border-light border-opacity-25 pt-2 pt-lg-0 mt-2 mt-lg-0">
-                <span class="me-lg-3 mb-2 mb-lg-0 text-white small">
-                    <i class="fa-solid fa-user-circle me-1"></i>{{ username }}
-                </span>
-                <a href="/logout" class="btn btn-sm btn-outline-light rounded-pill px-3">ออกจากระบบ</a>
+            <div class="d-flex align-items-center text-white">
+                <span class="me-3 small"><i class="fa-solid fa-user-circle me-1"></i>{{ username }}</span>
+                <a href="/logout" class="btn btn-sm btn-outline-light rounded-pill">ออกจากระบบ</a>
             </div>
         </div>
     </div>
 </nav>
+
 
 <!-- Loading Overlay สวยงาม -->
 <div class="loading-overlay" id="loadingOverlay">
