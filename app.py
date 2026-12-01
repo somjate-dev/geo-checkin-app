@@ -195,6 +195,112 @@ def api_checkin():
 # --- User Report Routes ---
 
 @app.route('/report')
+@login_required
+def report_dashboard():
+    search_query = request.args.get('search', '').strip()
+    sort_col = request.args.get('sort', 'id')
+    sort_order = request.args.get('order', 'desc')
+    page = int(request.args.get('page', 1))
+    per_page = 10
+
+    # ดึงข้อมูลชื่อจริง-นามสกุลของผู้ใช้ปัจจุบันเพื่อนำมาจัดแสดง
+    user_response = supabase.table('users').select('firstname, lastname').eq('username', session['username']).execute()
+    user_data = user_response.data
+    fullname = session['username']
+    if user_data:
+        fname = user_data[0].get('firstname') or ''
+        lname = user_data[0].get('lastname') or ''
+        fullname = f"{fname} {lname}".strip() or session['username']
+
+    # ดึงเฉพาะรายการเช็คอินของผู้ใช้คนนี้
+    response = supabase.table('checkins').select('*').eq('username', session['username']).execute()
+    checkins_data = response.data
+
+    # หาช่วงเวลาที่ล่าสุดในระบบของตนเอง
+    all_dates = [get_thailand_date(c.get('created_at')) for c in checkins_data if c.get('created_at')]
+    all_dates = [d for d in all_dates if d is not None]
+    
+    if all_dates:
+        latest_date = max(all_dates)
+    else:
+        latest_date = datetime.now(THAILAND_TZ).date()
+
+    # ค่าเริ่มต้นย้อนหลัง 1 เดือนจากวันที่ล่าสุด
+    default_start_date_str = (latest_date - timedelta(days=30)).strftime('%Y-%m-%d')
+    default_end_date_str = latest_date.strftime('%Y-%m-%d')
+
+    start_date_str = request.args.get('start_date', default_start_date_str)
+    end_date_str = request.args.get('end_date', default_end_date_str)
+
+    # แปลงเปรียบเทียบเป็นวันที่ (Date Object) เพื่อความถูกต้อง
+    try:
+        start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
+    except Exception:
+        start_date = latest_date - timedelta(days=30)
+        start_date_str = start_date.strftime('%Y-%m-%d')
+        
+    try:
+        end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
+    except Exception:
+        end_date = latest_date
+        end_date_str = end_date.strftime('%Y-%m-%d')
+
+    # แปลงเวลาประเทศไทยให้สมบูรณ์
+    for item in checkins_data:
+        original_created_at = item.get('created_at')
+        item['fullname'] = fullname
+        item['created_date_obj'] = get_thailand_date(original_created_at)
+        
+        thai_time_str = format_timestamp(original_created_at)
+        item['formatted_time'] = thai_time_str
+        item['created_at'] = thai_time_str
+
+    # ทำการกรอง (Filter) ข้อมูล
+    filtered_checkins = []
+    for item in checkins_data:
+        # 1. กรองตามช่วงวันที่
+        if item['created_date_obj']:
+            if not (start_date <= item['created_date_obj'] <= end_date):
+                continue
+
+        # 2. กรองตามข้อความค้นหา (Search Query)
+        if search_query:
+            sq_lower = search_query.lower()
+            if not (sq_lower in item['username'].lower() or 
+                    sq_lower in item['fullname'].lower() or
+                    sq_lower in str(item['latitude']) or
+                    sq_lower in str(item['longitude']) or
+                    sq_lower in item['formatted_time'].lower()):
+                continue
+
+        filtered_checkins.append(item)
+
+    checkins_data = filtered_checkins
+
+    # จัดเรียงข้อมูล (Sort)
+    reverse_order = (sort_order == 'desc')
+    if sort_col in ['id', 'username', 'created_at']:
+        checkins_data.sort(key=lambda x: x.get(sort_col, ''), reverse=reverse_order)
+
+    # แบ่งหน้า (Pagination 10 รายการ)
+    total_records = len(checkins_data)
+    total_pages = (total_records + per_page - 1) // per_page
+    start_idx = (page - 1) * per_page
+    end_idx = start_idx + per_page
+    paginated_checkins = checkins_data[start_idx:end_idx]
+
+    return render_template(
+        'report.html', 
+        checkins=paginated_checkins, 
+        username=session['username'],
+        start_date=start_date_str,
+        end_date=end_date_str,
+        search_query=search_query,
+        sort_col=sort_col,
+        sort_order=sort_order,
+        page=page,
+        total_pages=total_pages
+    )
 
 # --- User Calendar Route ---
 
