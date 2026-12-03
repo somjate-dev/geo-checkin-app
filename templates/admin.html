@@ -253,5 +253,33 @@
         adminMap.fitBounds(bounds, { padding: [50, 50] });
     }
 </script>
+    
+    <script>
+    // 1. ตรวจสอบและคืนค่าตำแหน่งการสกรอลล์เดิมเมื่อหน้าเว็บโหลดเสร็จสิ้น
+    window.addEventListener('DOMContentLoaded', (event) => {
+        const scrollPosition = sessionStorage.getItem('scrollPosition');
+        if (scrollPosition) {
+            window.scrollTo(0, parseInt(scrollPosition, 10));
+            // ลบตำแหน่งเดิมออกเพื่อไม่ให้ค้างเมื่อผู้ใช้เปลี่ยนไปเข้าหน้าอื่นผ่านทางลิงก์ปกติ
+            sessionStorage.removeItem('scrollPosition');
+        }
+    });
+
+    // 2. บันทึกตำแหน่งการสกรอลล์ปัจจุบันเมื่อหน้าเว็บกำลังจะรีเฟรช หรือเปลี่ยนหน้า (Submit/Pagination)
+    window.addEventListener('beforeunload', () => {
+        sessionStorage.setItem('scrollPosition', window.scrollY);
+    });
+
+    // 3. เพิ่มการจำตำแหน่งสำหรับการคลิกเปลี่ยนหน้าตารางแบบ Pagination
+    $(document).on('click', '.page-link', function() {
+        sessionStorage.setItem('scrollPosition', window.scrollY);
+    });
+
+    // 4. เพิ่มการจำตำแหน่งสำหรับการกดปุ่มประมวลผลข้อมูล (ฟอร์มฟิลเตอร์)
+    $('form').on('submit', function() {
+        sessionStorage.setItem('scrollPosition', window.scrollY);
+    });
+</script>
+
 </body>
 </html>
