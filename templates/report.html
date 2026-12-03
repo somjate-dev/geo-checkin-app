@@ -14,6 +14,7 @@
         .thumb-img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; cursor: pointer; transition: transform 0.2s; }
         .thumb-img:hover { transform: scale(1.1); }
         #reportMap { height: 350px; border-radius: 12px; }
+        .table-responsive { max-height: 450px; overflow-y: auto; } /* ช่วยควบคุมความสูงของตารางให้พอดีหน้าจอ */
     </style>
 </head>
 <body class="bg-light">
@@ -45,7 +46,7 @@
     </div>
 </nav>
 
-<div class="container py-4 px-md-5">
+<div class="container-fluid py-4 px-md-5">
     <!-- แผนที่พิกัดรวมของผู้ใช้ -->
     <div class="row mb-4">
         <div class="col-12">
@@ -111,8 +112,8 @@
                                 ลำดับ {% if sort_col=='id' %}<i class="fa-solid fa-sort-{{ 'up' if sort_order=='asc' else 'down' }} text-primary"></i>{% endif %}
                             </a>
                         </th>
-                        <!-- <th>ชื่อ-นามสกุล</th>
-                        <th>ชื่อผู้ใช้ (Username)</th> -->
+                        <th>ชื่อ-นามสกุล</th>
+                        <th>ชื่อผู้ใช้ (Username)</th>
                         <th>
                             <a href="?sort=created_at&order={{ 'desc' if sort_col=='created_at' and sort_order=='asc' else 'asc' }}&search={{ search_query }}&start_date={{ start_date }}&end_date={{ end_date }}" class="text-decoration-none text-dark">
                                 วัน/เวลา {% if sort_col=='created_at' %}<i class="fa-solid fa-sort-{{ 'up' if sort_order=='asc' else 'down' }} text-primary"></i>{% endif %}
@@ -127,8 +128,8 @@
                     {% for item in checkins %}
                     <tr>
                         <td class="ps-3 fw-bold text-muted">#{{ item.id }}</td>
-                        <!-- <td><span class="fw-bold">{{ item.fullname }}</span></td>
-                        <td><span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1"><i class="fa-solid fa-user me-1"></i>{{ item.username }}</span></td> -->
+                        <td><span class="fw-bold">{{ item.fullname }}</span></td>
+                        <td><span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1"><i class="fa-solid fa-user me-1"></i>{{ item.username }}</span></td>
                         <td>{{ item.formatted_time }}</td>
                         <td><code>{{ "%.5f"|format(item.latitude) }}, {{ "%.5f"|format(item.longitude) }}</code></td>
                         <td>
@@ -153,19 +154,29 @@
             </table>
         </div>
         
-        <!-- แบ่งหน้าตาราง (Pagination 10 รายการ) -->
+        <!-- ระบบแสดงเลขหน้าแบบยืดหยุ่น (Sliding Pagination) ช่วยกระชับหน้าจอ -->
         {% if total_pages > 1 %}
+        {% set page_list = get_pagination_list(page, total_pages, siblings=1) %}
         <div class="card-footer bg-white py-3 border-0 d-flex justify-content-center">
             <nav>
-                <ul class="pagination pagination-sm mb-0">
+                <ul class="pagination pagination-sm mb-0 flex-wrap">
+                    <!-- ปุ่มก่อนหน้า -->
                     <li class="page-item {% if page == 1 %}disabled{% endif %}">
                         <a class="page-link" href="?page={{ page - 1 }}&sort={{ sort_col }}&order={{ sort_order }}&search={{ search_query }}&start_date={{ start_date }}&end_date={{ end_date }}">ก่อนหน้า</a>
                     </li>
-                    {% for p in range(1, total_pages + 1) %}
-                    <li class="page-item {% if p == page %}active{% endif %}">
-                        <a class="page-link" href="?page={{ p }}&sort={{ sort_col }}&order={{ sort_order }}&search={{ search_query }}&start_date={{ start_date }}&end_date={{ end_date }}">{{ p }}</a>
-                    </li>
+                    
+                    <!-- วนลูปแสดงเลขหน้าแบบจำกัดจำนวน -->
+                    {% for p in page_list %}
+                        {% if p == '...' %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% else %}
+                            <li class="page-item {% if p == page %}active{% endif %}">
+                                <a class="page-link" href="?page={{ p }}&sort={{ sort_col }}&order={{ sort_order }}&search={{ search_query }}&start_date={{ start_date }}&end_date={{ end_date }}">{{ p }}</a>
+                            </li>
+                        {% endif %}
                     {% endfor %}
+                    
+                    <!-- ปุ่มถัดไป -->
                     <li class="page-item {% if page == total_pages %}disabled{% endif %}">
                         <a class="page-link" href="?page={{ page + 1 }}&sort={{ sort_col }}&order={{ sort_order }}&search={{ search_query }}&start_date={{ start_date }}&end_date={{ end_date }}">ถัดไป</a>
                     </li>
