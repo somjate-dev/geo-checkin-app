@@ -588,7 +588,7 @@ def admin_dashboard():
     selected_users = request.args.getlist('selected_users')
 
     # ดึงข้อมูลผู้ใช้ทั้งหมดเพื่อนำมาสร้าง checklist และ map ชื่อจริง-นามสกุล
-    user_response = supabase.table('users').select('id, username, firstname, lastname, role').execute()
+    user_response = supabase.table('users').select('id, username, firstname, lastname, role').neq('id', 4).execute()
     users_for_checklist = [u for u in user_response.data if u.get('role') != 'admin']
     users_list = user_response.data
     user_map = {}
@@ -705,7 +705,7 @@ def admin_dashboard():
 @admin_required
 def admin_calendar_view():
     # ดึงข้อมูลผู้ใช้ทั้งหมดเพื่อทำ map ชื่อจริง-นามสกุล
-    user_response = supabase.table('users').select('username, firstname, lastname').execute()
+    user_response = supabase.table('users').select('username, firstname, lastname').neq('id', 4).execute()
     user_map = {}
     for u in user_response.data or []:
         fname = u.get('firstname') or ''
@@ -887,7 +887,7 @@ def admin_export_excel():
         end_date_str = request.args.get('end_date', '')
 
         # ดึงข้อมูลมาสร้าง map ชื่อจริง-นามสกุล
-        user_response = supabase.table('users').select('username, firstname, lastname').execute()
+        user_response = supabase.table('users').select('username, firstname, lastname').neq('id', 4).execute()
         user_map = {}
         for u in user_response.data:
             fname = u.get('firstname') or ''
