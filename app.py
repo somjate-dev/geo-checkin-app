@@ -12,6 +12,25 @@ from supabase import create_client, Client
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('SECRET_KEY', 'checkin-super-secret-key-2026')
+# ฟังก์ชันช่วยจัดการระบบ Pagination ให้แสดงผลหน้าแบบยืดหยุ่น (Sliding Pagination) พอดีหน้าจอ
+def get_pagination_list(page, total_pages, siblings=1):
+    pages = []
+    if total_pages <= 1:
+        return [1]
+    pages.append(1)
+    left_bound = max(2, page - siblings)
+    right_bound = min(total_pages - 1, page + siblings)
+    if left_bound > 2:
+        pages.append('...')
+    for p in range(left_bound, right_bound + 1):
+        pages.append(p)
+    if right_bound < total_pages - 1:
+        pages.append('...')
+    pages.append(total_pages)
+    return pages
+
+app.jinja_env.globals.update(get_pagination_list=get_pagination_list)
+
 
 # 2. เชื่อมต่อ Cloudinary
 cloudinary.config(
